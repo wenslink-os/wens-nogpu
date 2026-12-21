@@ -1,0 +1,8 @@
+{"cpu":{"Name":"Intel(R) Core(TM) i3-7020U CPU @ 2.30GHz","NumberOfCores":2,"NumberOfLogicalProcessors":4,"MaxClockSpeed":2304},
+"gpu":{"value":[{"Name":"Microsoft Basic Display Adapter","AdapterRAM":null,"DriverVersion":"10.0.19041.1","PNPDeviceID":"PCI\\VEN_8086&DEV_5916&SUBSYS_00000000&REV_02\\3&11583659&0&10","Status":"OK"}],"Count":1},
+"gpumem":[],
+"cs":{"TotalPhysicalMemory":"4194304000","Manufacturer":"Acer","Model":"Aspire 3"},
+"os":{"Caption":"Microsoft Windows 10 Home","Version":"10.0.19045","BuildNumber":"19045","FreePhysicalMemory":900000},
+"pdisk":{"DeviceId":"0","FriendlyName":"ST1000LM035-1RK172","MediaType":3,"BusType":11,"Size":1000204886016},
+"part":{"DriveLetter":"C","DiskNumber":0},
+"net":null,"battery":1,"sysdrive":"C:"}

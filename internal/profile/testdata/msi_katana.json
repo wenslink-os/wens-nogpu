@@ -1,0 +1,12 @@
+{"cpu":[{"Name":"13th Gen Intel(R) Core(TM) i9-13900H","NumberOfCores":14,"NumberOfLogicalProcessors":20,"MaxClockSpeed":2600}],
+"gpu":[{"Name":"Intel(R) Iris(R) Xe Graphics","AdapterRAM":134217728,"DriverVersion":"31.0.101.5186","PNPDeviceID":"PCI\\VEN_8086&DEV_A7A0&SUBSYS_15851462&REV_04\\3&11583659&0&10","Status":"OK"},
+       {"Name":"NVIDIA GeForce RTX 4060 Laptop GPU","AdapterRAM":4293918720,"DriverVersion":"32.0.15.6094","PNPDeviceID":"PCI\\VEN_10DE&DEV_28E0&SUBSYS_15851462&REV_A1\\4&2C1A3F&0&0008","Status":"OK"}],
+"gpumem":[{"DriverDesc":"Intel(R) Iris(R) Xe Graphics","QwMemorySize":134217728,"MemorySize":null},
+          {"DriverDesc":"NVIDIA GeForce RTX 4060 Laptop GPU","QwMemorySize":8585740288,"MemorySize":[0,0,240,255]}],
+"cs":{"TotalPhysicalMemory":16857104384,"Manufacturer":"Micro-Star International Co., Ltd.","Model":"Katana 15 B13VFK"},
+"os":{"Caption":"Microsoft Windows 11 Home Single Language","Version":"10.0.26300","BuildNumber":"26300","FreePhysicalMemory":2338816},
+"pdisk":[{"DeviceId":"0","FriendlyName":"Micron 2400 MTFDKBA1T0QFM","MediaType":"SSD","BusType":"NVMe","Size":1024209543168},
+         {"DeviceId":"1","FriendlyName":"WD Elements","MediaType":"HDD","BusType":"USB","Size":2000398934016}],
+"part":[{"DriveLetter":"C","DiskNumber":0},{"DriveLetter":"D","DiskNumber":0},{"DriveLetter":"G","DiskNumber":1}],
+"net":{"Name":"Wi-Fi","InterfaceDescription":"Intel(R) Wi-Fi 6E AX211 160MHz","LinkSpeed":"866.7 Mbps","LinkBps":866700000},
+"battery":1,"sysdrive":"C:"}
