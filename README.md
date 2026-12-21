@@ -8,7 +8,7 @@ and laptops that have no dedicated GPU, little VRAM or no SSD.
 > phases) can hand work to a real GPU elsewhere on the network. Every
 > performance claim is backed by a published benchmark.
 
-## Status: Phase 5 (v0.5.0-dev)
+## Status: v0.6.0
 
 | Command | What it does |
 |---|---|
@@ -84,6 +84,44 @@ Machine classes (Master Plan v3.0):
 | T3 | System drive on HDD |
 | T4 | 8 GB RAM or less |
 
+## Install (Windows 10/11, x64)
+
+No administrator rights are needed. In PowerShell:
+
+```powershell
+irm https://github.com/wenslink-os/wens-nogpu/releases/latest/download/install.ps1 -OutFile install.ps1
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+The installer downloads the release zip, checks it against the release's
+`SHA256SUMS.txt`, installs to `%LOCALAPPDATA%\Programs\wens-nogpu` and adds it
+to your user PATH. Remove it with `.\install.ps1 -Uninstall`.
+
+Prefer a manual install? Download `wens-nogpu-<version>-windows-x64.zip` from
+[Releases](https://github.com/wenslink-os/wens-nogpu/releases), compare its
+SHA-256 with `SHA256SUMS.txt` (`Get-FileHash file.zip`), and unzip it anywhere.
+
+## Measured results
+
+One machine, measured by the maintainers on 21-22 December 2026: MSI Katana 15
+(Intel Core i9-13900H, 16 GB RAM, Intel Iris Xe + NVIDIA RTX 4060 Laptop, NVMe SSD),
+Windows 11. Test programs are in `tools/`. These numbers show that each lane
+works; they are not a prediction for other hardware.
+
+| Test | Setup | Result |
+|---|---|---|
+| OpenGL demo, 20,000 triangles | Intel Iris Xe (normal) | 449 FPS |
+| OpenGL demo, 20,000 triangles | `cpurender launch` (Mesa llvmpipe, CPU only) | 81 FPS, renderer reported as llvmpipe |
+| Direct3D 11 demo, 200,000 triangles | Intel Iris Xe (normal) | 143 FPS |
+| Direct3D 11 demo, 200,000 triangles | `igpu prefer --gpu high` (RTX 4060) | 3,155 FPS |
+| Direct3D 11 demo, 20,000 triangles | `cpurender launch` (DXVK on lavapipe, CPU only) | 458 FPS, adapter reported as llvmpipe |
+| LZX compression, 56 MB of DLLs | `storage compact` | 19.5 MB on disk (65% less to read) |
+| Qwen2.5 0.5B Q4_K_M | `ai bench` (llama.cpp CPU) | 133 tokens/s generation at 14 threads |
+| Desktop stream to an Android phone | `remote host` + Moonlight over Wi-Fi | working; latency not measured |
+
+Not yet measured: load-time gains on a real HDD, Vulkan-only apps on lavapipe,
+FPS gain from Magpie upscaling, and latency/FPS of remote streaming.
+
 ## Build
 
 Requires Go 1.22+. No third-party modules.
@@ -122,8 +160,8 @@ go build -trimpath -ldflags "-s -w" -o dist\wens-nogpu.exe .\cmd\wens-nogpu
 2. CPU-as-GPU launcher (Mesa llvmpipe / lavapipe / DXVK) + HDD booster
 3. iGPU boost: driver health, power plan, GPU preference, upscaling
 4. Remote GPU: Sunshine/Moonlight, network test, Wake-on-LAN (GPU-over-IP later)
-5. AI/heavy compute on CPU: llama.cpp install, model advice, thread benchmark, CPU-only runner (this release)
-6. Tray UI, installer, public benchmark table
+5. AI/heavy compute on CPU: llama.cpp install, model advice, thread benchmark, CPU-only runner
+6. Installer, GitHub release with checksums, measured results (this release); tray UI later
 
 ## License
 
