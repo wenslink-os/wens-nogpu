@@ -139,7 +139,7 @@ func Measure(ctx context.Context, addr string, n int, secs int) (Result, error) 
 			c.Close()
 			return res, errors.New("ping reply out of order")
 		}
-		rtts = append(rtts, float64(time.Since(start).Microseconds())/1000)
+		rtts = append(rtts, float64(time.Since(start).Nanoseconds())/1e6)
 		time.Sleep(20 * time.Millisecond)
 	}
 	c.Close()

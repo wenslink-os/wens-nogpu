@@ -23,7 +23,8 @@ func TestServeMeasureLoopback(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if r.Pings != 10 || r.RTTMedianMs <= 0 || r.ThroughputMbps < 100 {
+	// Loopback RTT can round to 0.00 ms on Windows, so only ordering is checked.
+	if r.Pings != 10 || r.RTTMedianMs < 0 || r.RTTP95Ms < r.RTTMedianMs || r.RTTMinMs > r.RTTMedianMs || r.ThroughputMbps < 100 {
 		t.Fatalf("%+v", r)
 	}
 	if !r.Advice.Playable || r.Advice.Resolution != "1920x1080" {
