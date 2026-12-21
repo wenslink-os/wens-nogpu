@@ -60,6 +60,9 @@ var theApp *app
 
 func main() {
 	runtime.LockOSThread()
+	if len(os.Args) > 1 && os.Args[1] == "--selftest" {
+		os.Exit(selfTest(os.Args[2:]))
+	}
 	if err := run(); err != nil {
 		messageBox(err.Error(), appTitle, mbOK|mbIconError)
 		os.Exit(1)
