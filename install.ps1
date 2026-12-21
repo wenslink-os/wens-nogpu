@@ -39,13 +39,21 @@ if ($Uninstall) {
 }
 
 $headers = @{ "User-Agent" = "wens-nogpu-installer" }
-$api = if ($Version -eq "latest") { "https://api.github.com/repos/$Repo/releases/latest" } else { "https://api.github.com/repos/$Repo/releases/tags/$Version" }
-$release = Invoke-RestMethod -Uri $api -Headers $headers
-$tag = $release.tag_name
+# Resolve the tag without the GitHub REST API (unauthenticated API calls are
+# limited to 60 per hour per IP). github.com/<repo>/releases/latest redirects
+# to /releases/tag/<tag>; read that redirect instead.
+$tag = $Version
+if ($Version -eq "latest") {
+  $req = [Net.HttpWebRequest]::Create("https://github.com/$Repo/releases/latest")
+  $req.AllowAutoRedirect = $false
+  $req.UserAgent = "wens-nogpu-installer"
+  $resp = $req.GetResponse()
+  try { $location = $resp.Headers["Location"] } finally { $resp.Close() }
+  if (-not $location -or $location -notmatch "/releases/tag/([^/?#]+)") { throw "Could not find the latest release of $Repo (redirect: $location)" }
+  $tag = [Uri]::UnescapeDataString($Matches[1])
+}
 $zipName = "wens-nogpu-$tag-windows-x64.zip"
-$zipAsset = $release.assets | Where-Object { $_.name -eq $zipName }
-$sumAsset = $release.assets | Where-Object { $_.name -eq "SHA256SUMS.txt" }
-if (-not $zipAsset -or -not $sumAsset) { throw "Release $tag does not contain $zipName and SHA256SUMS.txt" }
+$base = "https://github.com/$Repo/releases/download/$tag"
 
 $tmp = Join-Path ([IO.Path]::GetTempPath()) ("wens-nogpu-" + [Guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $tmp | Out-Null
@@ -53,8 +61,8 @@ try {
   $zipPath = Join-Path $tmp $zipName
   $sumPath = Join-Path $tmp "SHA256SUMS.txt"
   Write-Host "Downloading $zipName ($tag)..."
-  Invoke-WebRequest -Uri $zipAsset.browser_download_url -OutFile $zipPath -Headers $headers -UseBasicParsing
-  Invoke-WebRequest -Uri $sumAsset.browser_download_url -OutFile $sumPath -Headers $headers -UseBasicParsing
+  Invoke-WebRequest -Uri "$base/$zipName" -OutFile $zipPath -Headers $headers -UseBasicParsing
+  Invoke-WebRequest -Uri "$base/SHA256SUMS.txt" -OutFile $sumPath -Headers $headers -UseBasicParsing
 
   $expected = $null
   foreach ($line in Get-Content $sumPath) {
