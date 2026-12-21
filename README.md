@@ -8,7 +8,7 @@ and laptops that have no dedicated GPU, little VRAM or no SSD.
 > phases) can hand work to a real GPU elsewhere on the network. Every
 > performance claim is backed by a published benchmark.
 
-## Status: v0.6.0
+## Status: v0.7.0
 
 | Command | What it does |
 |---|---|
@@ -101,6 +101,29 @@ Prefer a manual install? Download `wens-nogpu-<version>-windows-x64.zip` from
 [Releases](https://github.com/wenslink-os/wens-nogpu/releases), compare its
 SHA-256 with `SHA256SUMS.txt` (`Get-FileHash file.zip`), and unzip it anywhere.
 
+## Tray app
+
+`wens-nogpu-tray.exe` puts a wens-nogpu icon in the notification area (next to
+the clock; on Windows 11 it may sit behind the ^ arrow). The installer adds a
+Start menu shortcut named **wens-nogpu**. Right-click (or left-click) the icon:
+
+| Menu | What it runs |
+|---|---|
+| Status | `wens-nogpu profile`, shown as a short report |
+| Power plan | `igpu power --mode performance` / `--mode balanced` / `--restore` |
+| App GPU preference | asks for an .exe, then `igpu prefer --gpu power` / `high` / `default` |
+| Remote host (Sunshine) | Start (`remote host run`), Stop, Check ports, Open Sunshine settings |
+| AI server (llama.cpp) | Start with the last model, Choose model (.gguf), Stop, Open chat in browser (port 8080) |
+| Start with Windows | adds or removes the tray in `HKCU\...\CurrentVersion\Run` |
+
+The tray runs `wens-nogpu.exe` for every action, so it behaves exactly like the
+command line. Sunshine and the AI server started from the tray are kept in
+Windows job objects: **Stop** ends only those processes, never ones you started
+elsewhere. On **Exit** you choose whether they keep running. Logs of processes
+started from the tray are in `%LOCALAPPDATA%\wens-nogpu\state\tray-*.log`.
+Install Sunshine and llama.cpp first (`wens-nogpu remote host install`,
+`wens-nogpu ai install`); the tray does not download anything.
+
 ## Measured results
 
 One machine, measured by the maintainers on 21-22 December 2026: MSI Katana 15
@@ -161,7 +184,7 @@ go build -trimpath -ldflags "-s -w" -o dist\wens-nogpu.exe .\cmd\wens-nogpu
 3. iGPU boost: driver health, power plan, GPU preference, upscaling
 4. Remote GPU: Sunshine/Moonlight, network test, Wake-on-LAN (GPU-over-IP later)
 5. AI/heavy compute on CPU: llama.cpp install, model advice, thread benchmark, CPU-only runner
-6. Installer, GitHub release with checksums, measured results (this release); tray UI later
+6. Installer, GitHub release with checksums, measured results, tray app (this release)
 
 ## License
 

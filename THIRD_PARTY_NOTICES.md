@@ -18,3 +18,7 @@ before use; each remains under its own licence:
 `wens-nogpu bench capture` runs **PresentMon** (Intel,
 https://github.com/GameTechDev/PresentMon) from a path supplied by the user.
 PresentMon is not distributed with this project.
+
+The tray icon (`cmd/wens-nogpu-tray/wens-nogpu.ico`) was drawn for this
+project; its letter "W" is rendered from the DejaVu Sans Bold font
+(Bitstream Vera licence, https://dejavu-fonts.github.io/License.html).

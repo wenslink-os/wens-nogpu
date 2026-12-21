@@ -4,11 +4,13 @@
 .DESCRIPTION
   Downloads the Windows release zip from github.com/wenslink-os/wens-nogpu,
   verifies its SHA-256 against the release's SHA256SUMS.txt, extracts it to
-  %LOCALAPPDATA%\Programs\wens-nogpu and adds that folder to the user PATH.
+  %LOCALAPPDATA%\Programs\wens-nogpu, adds that folder to the user PATH and
+  adds a Start menu shortcut for the tray app (wens-nogpu-tray.exe).
 .PARAMETER Version
   Release tag such as v0.6.0. Default: the latest release.
 .PARAMETER Uninstall
-  Removes the installed folder and the PATH entry.
+  Removes the installed folder, the PATH entry, the Start menu shortcut and
+  the "Start with Windows" entry of the tray app.
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File install.ps1
 #>
@@ -21,6 +23,20 @@ $ErrorActionPreference = "Stop"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $Repo = "wenslink-os/wens-nogpu"
 $Dest = Join-Path $env:LOCALAPPDATA "Programs\wens-nogpu"
+$Shortcut = Join-Path ([Environment]::GetFolderPath("Programs")) "wens-nogpu.lnk"
+$RunKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"
+
+# Stops a tray app started from the install folder, so its files can be replaced.
+function Stop-InstalledTray {
+  $exe = Join-Path $Dest "wens-nogpu-tray.exe"
+  Get-Process -Name "wens-nogpu-tray" -ErrorAction SilentlyContinue |
+    Where-Object { $_.Path -and ($_.Path -ieq $exe) } |
+    ForEach-Object {
+      Write-Host "Closing the running wens-nogpu tray (pid $($_.Id))."
+      Stop-Process -Id $_.Id -Force
+      $_.WaitForExit(5000) | Out-Null
+    }
+}
 
 function Set-UserPath([string]$dir, [bool]$add) {
   $current = [Environment]::GetEnvironmentVariable("Path", "User")
@@ -31,9 +47,12 @@ function Set-UserPath([string]$dir, [bool]$add) {
 }
 
 if ($Uninstall) {
+  Stop-InstalledTray
   if (Test-Path $Dest) { Remove-Item -Recurse -Force $Dest }
   Set-UserPath $Dest $false
-  Write-Host "wens-nogpu removed from $Dest and from the user PATH."
+  if (Test-Path $Shortcut) { Remove-Item -Force $Shortcut }
+  Remove-ItemProperty -Path $RunKey -Name "wens-nogpu-tray" -ErrorAction SilentlyContinue
+  Write-Host "wens-nogpu removed from $Dest, the user PATH, the Start menu and Windows startup."
   Write-Host "Runtimes and settings in $env:LOCALAPPDATA\wens-nogpu were kept; delete that folder to remove them."
   return
 }
@@ -77,12 +96,24 @@ try {
   $stage = Join-Path $tmp "extract"
   Expand-Archive -Path $zipPath -DestinationPath $stage
   if (-not (Test-Path (Join-Path $stage "wens-nogpu.exe"))) { throw "wens-nogpu.exe missing from $zipName" }
+  Stop-InstalledTray
   if (Test-Path $Dest) { Remove-Item -Recurse -Force $Dest }
   New-Item -ItemType Directory -Force -Path (Split-Path $Dest) | Out-Null
   Move-Item $stage $Dest
   Set-UserPath $Dest $true
   $env:Path = "$env:Path;$Dest"
   & (Join-Path $Dest "wens-nogpu.exe") version
+  $trayExe = Join-Path $Dest "wens-nogpu-tray.exe"
+  if (Test-Path $trayExe) {
+    $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut($Shortcut)
+    $lnk.TargetPath = $trayExe
+    $lnk.WorkingDirectory = $Dest
+    $lnk.Description = "wens-nogpu tray"
+    $ico = Join-Path $Dest "wens-nogpu.ico"
+    if (Test-Path $ico) { $lnk.IconLocation = $ico }
+    $lnk.Save()
+    Write-Host "Start menu shortcut: wens-nogpu (opens the tray app)."
+  }
   Write-Host "Installed to $Dest and added to your user PATH. Open a new terminal and run: wens-nogpu profile"
 }
 finally {
