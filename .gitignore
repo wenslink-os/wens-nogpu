@@ -1,0 +1,8 @@
+/dist/
+/captures/
+/results/
+/profiles/
+*.exe
+!internal/cpurender/testdata/*.exe
+*.tmp
+/models/
