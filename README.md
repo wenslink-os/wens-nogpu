@@ -124,6 +124,11 @@ started from the tray are in `%LOCALAPPDATA%\wens-nogpu\state\tray-*.log`.
 Install Sunshine and llama.cpp first (`wens-nogpu remote host install`,
 `wens-nogpu ai install`); the tray does not download anything.
 
+`wens-nogpu-tray.exe --selftest [--model FILE.gguf]` runs every tray action
+without clicks (menu, icon, status, power plan change and restore, Sunshine and
+AI server start/stop through job objects, startup entry) and writes a PASS/FAIL
+report to `%TEMP%\wens-nogpu-tray-selftest.txt`. It puts back everything it changes.
+
 ## Measured results
 
 One machine, measured by the maintainers on 21-22 December 2026: MSI Katana 15
