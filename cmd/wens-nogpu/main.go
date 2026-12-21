@@ -20,7 +20,7 @@ import (
 )
 
 // version is overridden at build time with -ldflags "-X main.version=...".
-var version = "0.5.0-dev"
+var version = "dev"
 
 const usage = `wens-nogpu %s - hardware profiler and frame-time benchmark
 
