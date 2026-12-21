@@ -21,6 +21,8 @@ jobs:
           $ver = $tag.TrimStart('v')
           New-Item -ItemType Directory -Force -Path pkg/wens-nogpu | Out-Null
           go build -trimpath -ldflags "-s -w -X main.version=$ver" -o pkg/wens-nogpu/wens-nogpu.exe ./cmd/wens-nogpu
+          go build -trimpath -ldflags "-s -w -H windowsgui -X main.version=$ver" -o pkg/wens-nogpu/wens-nogpu-tray.exe ./cmd/wens-nogpu-tray
+          Copy-Item cmd/wens-nogpu-tray/wens-nogpu.ico pkg/wens-nogpu/
           Copy-Item LICENSE, README.md, THIRD_PARTY_NOTICES.md, SECURITY.md pkg/wens-nogpu/
           & pkg/wens-nogpu/wens-nogpu.exe version
           $zip = "wens-nogpu-$tag-windows-x64.zip"

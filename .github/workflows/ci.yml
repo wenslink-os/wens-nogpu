@@ -21,3 +21,5 @@ jobs:
         run: go run ./cmd/wens-nogpu profile --compact
       - if: runner.os == 'Windows'
         run: go build -trimpath -ldflags "-s -w" -o wens-nogpu.exe ./cmd/wens-nogpu
+      - if: runner.os == 'Windows'
+        run: go build -trimpath -ldflags "-s -w -H windowsgui" -o wens-nogpu-tray.exe ./cmd/wens-nogpu-tray
